@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<!--
+  Teknofest 3D SLAM - Gazebo simülasyon launch dosyasi
+  Kullanim: roslaunch teknofest_slam gazebo_sim.launch
+
+  Gereksinimler:
+    ros-noetic-gazebo-ros
+    ros-noetic-gazebo-plugins
+    ros-noetic-velodyne-gazebo-plugins   (VLP-16 icin)
+    ros-noetic-teleop-twist-keyboard
+-->
+<launch>
+
+  <arg name="world"        default="$(find teknofest_slam)/worlds/arena.world"/>
+  <arg name="x_pos"        default="0.0"/>
+  <arg name="y_pos"        default="0.0"/>
+  <arg name="z_pos"        default="0.15"/>
+  <arg name="gui"          default="true"/>
+  <arg name="paused"       default="false"/>
+  <arg name="use_sim_time" default="true"/>
+
+  <!-- Gazebo -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name"    value="$(arg world)"/>
+    <arg name="paused"        value="$(arg paused)"/>
+    <arg name="gui"           value="$(arg gui)"/>
+    <arg name="use_sim_time"  value="$(arg use_sim_time)"/>
+    <arg name="verbose"       value="false"/>
+  </include>
+
+  <!-- Robot modeli (xacro -> urdf) -->
+  <param name="robot_description"
+         command="$(find xacro)/xacro $(find teknofest_slam)/urdf/ugv.urdf.xacro"/>
+
+  <!-- Robot spawn -->
+  <node name="spawn_urdf"
+        pkg="gazebo_ros"
+        type="spawn_model"
+        args="-urdf -model teknofest_ugv
+              -param robot_description
+              -x $(arg x_pos)
+              -y $(arg y_pos)
+              -z $(arg z_pos)"
+        output="screen"/>
+
+  <!-- TF agaci -->
+  <node name="robot_state_publisher"
+        pkg="robot_state_publisher"
+        type="robot_state_publisher"
+        output="screen">
+    <param name="publish_frequency" value="50"/>
+  </node>
+
+  <node name="joint_state_publisher"
+        pkg="joint_state_publisher"
+        type="joint_state_publisher"/>
+
+  <!-- Diferansiyel sürüs kontrolcüsü -->
+  <rosparam file="$(find teknofest_slam)/config/diff_drive_controller.yaml"
+            command="load"/>
+  <node name="controller_spawner"
+        pkg="controller_manager"
+        type="spawner"
+        args="joint_state_controller mobile_base_controller"
+        output="screen"/>
+
+  <!-- 3D SLAM -->
+  <include file="$(find teknofest_slam)/launch/slam.launch">
+    <arg name="cloud_topic" value="/velodyne_points"/>
+    <arg name="use_imu"     value="false"/>
+    <arg name="rviz"        value="true"/>
+  </include>
+
+  <!-- Teleop (test icin, ayri terminal) -->
+  <node name="teleop"
+        pkg="teleop_twist_keyboard"
+        type="teleop_twist_keyboard.py"
+        output="screen"
+        launch-prefix="xterm -e"/>
+
+</launch>

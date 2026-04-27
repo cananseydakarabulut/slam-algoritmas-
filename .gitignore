@@ -1,0 +1,9 @@
+*.pyc
+__pycache__/
+*.pgm
+*.pgm.bak
+build/
+devel/
+.catkin_workspace
+*.log
+*.bag

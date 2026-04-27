@@ -1,0 +1,181 @@
+<?xml version="1.0"?>
+<!--
+  Teknofest SLAM test arenasi
+  Boyut: ~15x15 metre, bölme duvarlari ve engeller içerir
+-->
+<sdf version="1.6">
+  <world name="teknofest_arena">
+
+    <!-- Aydinlatma -->
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <!-- Zemin -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>50 50</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>50 50</size></plane></geometry>
+          <material>
+            <script>
+              <uri>file://media/materials/scripts/gazebo.material</uri>
+              <name>Gazebo/Grass</name>
+            </script>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Dis cevre duvarlari (15x15 m arena) -->
+    <xacro:macro name="wall" params="name px py sx sy sz rz">
+    </xacro:macro>
+
+    <!-- Kuzey duvar -->
+    <model name="wall_north">
+      <static>true</static>
+      <pose>0 7.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>15 0.2 1.0</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>15 0.2 1.0</size></box></geometry>
+          <material><script><name>Gazebo/Grey</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Güney duvar -->
+    <model name="wall_south">
+      <static>true</static>
+      <pose>0 -7.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>15 0.2 1.0</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>15 0.2 1.0</size></box></geometry>
+          <material><script><name>Gazebo/Grey</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Dogu duvar -->
+    <model name="wall_east">
+      <static>true</static>
+      <pose>7.5 0 0.5 0 0 1.5708</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>15 0.2 1.0</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>15 0.2 1.0</size></box></geometry>
+          <material><script><name>Gazebo/Grey</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Bati duvar -->
+    <model name="wall_west">
+      <static>true</static>
+      <pose>-7.5 0 0.5 0 0 1.5708</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>15 0.2 1.0</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>15 0.2 1.0</size></box></geometry>
+          <material><script><name>Gazebo/Grey</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Ic bölücü duvar 1 -->
+    <model name="inner_wall_1">
+      <static>true</static>
+      <pose>-2 2 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>6 0.2 1.0</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>6 0.2 1.0</size></box></geometry>
+          <material><script><name>Gazebo/Red</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Ic bölücü duvar 2 -->
+    <model name="inner_wall_2">
+      <static>true</static>
+      <pose>3 -2 0.5 0 0 1.5708</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>5 0.2 1.0</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>5 0.2 1.0</size></box></geometry>
+          <material><script><name>Gazebo/Blue</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Silindir engel 1 -->
+    <model name="obstacle_cyl_1">
+      <static>true</static>
+      <pose>-4 -3 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.3</radius><length>1.0</length></cylinder></geometry></collision>
+        <visual name="v">
+          <geometry><cylinder><radius>0.3</radius><length>1.0</length></cylinder></geometry>
+          <material><script><name>Gazebo/Orange</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Silindir engel 2 -->
+    <model name="obstacle_cyl_2">
+      <static>true</static>
+      <pose>4 4 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.3</radius><length>1.0</length></cylinder></geometry></collision>
+        <visual name="v">
+          <geometry><cylinder><radius>0.3</radius><length>1.0</length></cylinder></geometry>
+          <material><script><name>Gazebo/Orange</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Kutu engel -->
+    <model name="obstacle_box_1">
+      <static>true</static>
+      <pose>1 -4 0.3 0 0 0.5</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.8 0.4 0.6</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.8 0.4 0.6</size></box></geometry>
+          <material><script><name>Gazebo/WoodFloor</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Fizik motoru -->
+    <physics type="ode">
+      <real_time_update_rate>1000</real_time_update_rate>
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <ode>
+        <solver>
+          <type>quick</type>
+          <iters>150</iters>
+          <precon_iters>0</precon_iters>
+          <sor>1.400000</sor>
+          <use_dynamic_moi_rescaling>1</use_dynamic_moi_rescaling>
+        </solver>
+        <constraints>
+          <cfm>0.00001</cfm>
+          <erp>0.2</erp>
+          <contact_max_correcting_vel>2000.000000</contact_max_correcting_vel>
+          <contact_surface_layer>0.01000</contact_surface_layer>
+        </constraints>
+      </ode>
+    </physics>
+
+  </world>
+</sdf>

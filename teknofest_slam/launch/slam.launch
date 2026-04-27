@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<!--
+  Teknofest 3D SLAM - Ana launch dosyasi
+  Kullanim: roslaunch teknofest_slam slam.launch
+
+  Parametreler:
+    cloud_topic:=/velodyne_points   3D LiDAR topic (PointCloud2)
+    use_imu:=true                   IMU fuzyonu (varsayilan: false)
+    map_size:=50                    Harita boyutu metre
+    rviz:=true                      RViz ac
+-->
+<launch>
+
+  <arg name="cloud_topic"   default="/velodyne_points"/>
+  <arg name="odom_topic"    default="/odom"/>
+  <arg name="use_imu"       default="false"/>
+  <arg name="map_size"      default="50.0"/>
+  <arg name="resolution"    default="0.10"/>
+  <arg name="z_min"         default="-0.3"/>
+  <arg name="z_max"         default=" 3.0"/>
+  <arg name="rviz"          default="true"/>
+
+  <!-- 3D SLAM dugumu -->
+  <node name="teknofest_slam"
+        pkg="teknofest_slam"
+        type="slam_node.py"
+        output="screen"
+        respawn="true"
+        respawn_delay="2">
+
+    <!-- Harita -->
+    <param name="map_resolution"   value="$(arg resolution)"/>
+    <param name="map_size_m"       value="$(arg map_size)"/>
+    <param name="z_min"            value="$(arg z_min)"/>
+    <param name="z_max"            value="$(arg z_max)"/>
+
+    <!-- Nokta bulutu filtresi -->
+    <param name="pc_min_range"     value="0.3"/>
+    <param name="pc_max_range"     value="50.0"/>
+
+    <!-- ICP -->
+    <param name="icp_max_dist"     value="1.0"/>
+
+    <!-- Tetikleyici esikler -->
+    <param name="min_travel_dist"  value="0.15"/>
+    <param name="min_travel_angle" value="0.10"/>
+
+    <!-- Yayin hizi -->
+    <param name="map_pub_rate"     value="0.5"/>
+
+    <!-- IMU -->
+    <param name="use_imu"          value="$(arg use_imu)"/>
+
+    <!-- Topic -->
+    <param name="cloud_topic"      value="$(arg cloud_topic)"/>
+    <remap from="/odom"            to="$(arg odom_topic)"/>
+
+  </node>
+
+  <!-- RViz -->
+  <group if="$(arg rviz)">
+    <node name="rviz"
+          pkg="rviz"
+          type="rviz"
+          args="-d $(find teknofest_slam)/rviz/slam.rviz"
+          required="false"/>
+  </group>
+
+</launch>

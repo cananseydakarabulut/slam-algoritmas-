@@ -1,0 +1,28 @@
+# Teknofest 3D SLAM Parametreleri
+
+teknofest_slam:
+  # Harita
+  map_resolution:  0.10    # voxel boyutu (metre) — 0.05 daha ince, daha yavas
+  map_size_m:      50.0    # harita kenari (metre)
+  z_min:          -0.30    # alt Z kesim (robotun altindaki zemin gurultusu atar)
+  z_max:           3.00    # ust Z kesim
+
+  # Nokta bulutu filtresi
+  pc_min_range:    0.30    # min LiDAR menzili (m)
+  pc_max_range:   50.00    # max LiDAR menzili (m)
+
+  # 3D ICP
+  icp_max_dist:    1.00    # ICP eslestirme esigi (m) — buyut = daha toleransli
+
+  # SLAM tetikleyici esikler
+  min_travel_dist:  0.15   # yeni scan match icin min hareket (m)
+  min_travel_angle: 0.10   # yeni scan match icin min donus (rad, ~5.7 derece)
+
+  # Harita yayin hizi
+  map_pub_rate: 0.5        # Hz — 3D nokta bulutu buyuk, yavaş yayinla
+
+  # IMU fuzyonu
+  use_imu: false           # IMU varsa true yap
+
+  # Nokta bulutu topic'i
+  cloud_topic: /velodyne_points
